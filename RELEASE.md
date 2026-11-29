@@ -1,5 +1,18 @@
 # go-mms-trace Releases
 
+## v0.4.3
+
+**Date:** 2026-11-29
+**Previous release:** v0.4.2
+
+No library code changes.
+
+### Changed
+
+- Built on go-iec61850 v1.24.0 (was v1.23.1) and go-mms v1.12.0 (was v1.11.1) (go-iec61850 RELEASE.md, v1.24.0; go-mms RELEASE.md, v1.12.0). go-mms-trace decodes captured traffic and does not use the client report path these releases change, so its output is unchanged.
+
+---
+
 ## v0.4.2
 
 **Date:** 2026-11-16

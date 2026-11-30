@@ -1,5 +1,19 @@
 # go-mms-trace Releases
 
+## v0.4.6
+
+**Date:** 2026-11-30
+**Previous release:** v0.4.5
+
+No library code changes.
+
+### Changed
+
+- Built on go-mms v1.14.0 (was v1.13.0) and go-iec61850 v1.25.1 (was v1.25.0), the library and `mmstracectl` (go-mms RELEASE.md, v1.14.0; go-iec61850 RELEASE.md, v1.25.1). go-mms v1.14.0 only adds `ServerOptions.LegacyServiceUnknown`, an option of its server's metrics and log labels; go-iec61850 v1.25.1 has no library code changes. go-mms-trace decodes captured traffic with `mms.DecodeTSDU` and the GOOSE and SV decoders and uses neither, so its output is unchanged (the golden files and the expected results of the public captures pass unchanged).
+- `mmstracectl` of this release is built on go-mms-trace v0.4.5 with the libraries above; the library code is the same as in v0.4.6.
+
+---
+
 ## v0.4.5
 
 **Date:** 2026-11-30

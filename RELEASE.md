@@ -1,5 +1,19 @@
 # go-mms-trace Releases
 
+## v0.4.8
+
+**Date:** 2026-11-30
+**Previous release:** v0.4.7
+
+No library code changes.
+
+### Changed
+
+- Built on go-iec61850 v1.25.2 (was v1.25.1), the library and `mmstracectl` (go-iec61850 RELEASE.md, v1.25.2). go-iec61850 v1.25.2 only changes when `rsession.Transport.Stats` counts a frame (`Received` before `Recv` can return it, `Sent` before the write; final values unchanged) and requires go-mms v1.14.0, which go-mms-trace already uses. go-mms-trace does not use `rsession` (R-GOOSE/R-SV sessions): it decodes captured traffic with `mms.DecodeTSDU` and the GOOSE and SV decoders, so its output is unchanged and users see no difference (the golden files and the expected results of the public captures pass unchanged).
+- `mmstracectl` of this release is built on go-mms-trace v0.4.7 (was v0.4.6) with go-iec61850 v1.25.2; the library code of v0.4.7 and v0.4.8 is the same.
+
+---
+
 ## v0.4.7
 
 **Date:** 2026-11-30

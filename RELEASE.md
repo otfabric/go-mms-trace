@@ -1,5 +1,18 @@
 # go-mms-trace Releases
 
+## v0.4.9
+
+**Date:** 2026-11-30
+**Previous release:** v0.4.8
+
+No library code changes.
+
+### Changed
+
+- `mmstracectl` is built on go-mms-trace v0.4.8 (was v0.4.7), with go-mms v1.14.0 and go-iec61850 v1.25.2 as in v0.4.8. The library code of the two versions is the same, so the command's output does not change. v0.4.8's `mmstracectl` already ran on those libraries; this release only records the matching go-mms-trace version in its module. `mmstracectl` does not use go-iec61850's `rsession` (R-GOOSE/R-SV), so users see no difference.
+
+---
+
 ## v0.4.8
 
 **Date:** 2026-11-30

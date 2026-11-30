@@ -1,5 +1,20 @@
 # go-mms-trace Releases
 
+## v0.4.4
+
+**Date:** 2026-11-30
+**Previous release:** v0.4.3
+
+No library code changes.
+
+### Changed
+
+- Built on go-mms v1.13.0 (was v1.12.0) and go-iec61850 v1.25.0 (was v1.24.0), the library and `mmstracectl` (go-mms RELEASE.md, v1.13.0; go-iec61850 RELEASE.md, v1.25.0). Those releases add decision points and security events to the MMS and IEC 61850 servers and change how their server and client callbacks end; go-mms-trace decodes captured traffic with `mms.DecodeTSDU` and the GOOSE and SV decoders and uses none of that, so its output is unchanged (the golden files and the expected results of the public captures pass unchanged). go-mms's new `Service` values for InitializeJournal and GetDomainAttributes are metrics labels of its client and server and do not reach the trace.
+- `mmstracectl` of this release is built on go-mms-trace v0.4.3 with the libraries above; the library code is the same as in v0.4.4.
+- CI: the release workflow uses the shared `go-package-release.yml` and `go-binary-release.yml` at v3.9.0 (was v3.8.0), which refuse release notes marked as a draft.
+
+---
+
 ## v0.4.3
 
 **Date:** 2026-11-29

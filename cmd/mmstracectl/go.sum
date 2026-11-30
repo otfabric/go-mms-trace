@@ -7,8 +7,8 @@ github.com/otfabric/go-iec61850 v1.25.0 h1:VRfqNK/uNN76TYKQqUdC2aNXc0HqQE1jcBCWn
 github.com/otfabric/go-iec61850 v1.25.0/go.mod h1:Ln8/aQhO65tFe1rdgiAMifkj18m8/H98A1Trf6VsX5k=
 github.com/otfabric/go-mms v1.13.0 h1:XWIhzfuJJW+gn2MPBAonLrdkKFnJegqC8ozX9PQDFWk=
 github.com/otfabric/go-mms v1.13.0/go.mod h1:R8GOI+vmd2aTFVmf2DzpU7Rstu8zudXXDLOmaLiPFYk=
-github.com/otfabric/go-mms-trace v0.4.3 h1:CnV7PEwwmoyOWsjpraGt6VNzW/CQs5XReBcrdCaKRPE=
-github.com/otfabric/go-mms-trace v0.4.3/go.mod h1:h9WRatAMxd76RLE81hLu+XIfj+oxFVuQaw5+OWu5BT4=
+github.com/otfabric/go-mms-trace v0.4.4 h1:E4yhutFrPAYizr2igKHtZ+fwbpLrwbVmO26E/+jkBrE=
+github.com/otfabric/go-mms-trace v0.4.4/go.mod h1:v2yFNleJ+n0ADplRF5b+hoaS7GIbmW/dBAvKZjaBurs=
 github.com/otfabric/go-tpkt v1.2.2 h1:E4n2M4t8wI92sspi7ZjgnwC43eb8paTRLOW8HlkKMRw=
 github.com/otfabric/go-tpkt v1.2.2/go.mod h1:qGkrTZ03mIwhCQZCL9S3OaOAVyw9TVdZXJf1lSYRLog=
 github.com/russross/blackfriday/v2 v2.1.0/go.mod h1:+Rmxgy9KzJVeS9/2gXHxylqXiyQDYRxCVz55jmeOWTM=

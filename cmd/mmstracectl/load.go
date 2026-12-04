@@ -22,6 +22,13 @@ type analysis struct {
 	err error
 }
 
+// defaultMaxBytes is the default of --max-bytes: 143,165,576 bytes of
+// capture after decompression, a memory budget of 4 GiB for the result
+// over the 30 bytes of result a byte of capture can take. It mirrors
+// trace.DefaultMaxBytes from go-mms-trace v0.5.0; replace it with that
+// constant when this module requires v0.5.0 or later.
+const defaultMaxBytes int64 = (4 << 30) / 30
+
 // analysisFlags are the flags of every command that reads captures.
 type analysisFlags struct {
 	ports     []uint
@@ -32,7 +39,7 @@ type analysisFlags struct {
 func (f *analysisFlags) add(c *cobra.Command) {
 	c.Flags().UintSliceVar(&f.ports, "port", []uint{102}, "TCP ports of MMS servers")
 	c.Flags().IntVar(&f.maxPacket, "max-packet", 0, "largest packet record read, bytes (0: the reader's default, 256 KiB)")
-	c.Flags().Int64Var(&f.maxBytes, "max-bytes", 0, "most bytes of a capture read, counted after decompression (0: the library's default, 16 GiB)")
+	c.Flags().Int64Var(&f.maxBytes, "max-bytes", 0, "most bytes of a capture read, counted after decompression (0: 143165576, about 136 MiB, for a result of at most about 4 GiB)")
 }
 
 func (f *analysisFlags) options() (trace.Options, error) {
@@ -53,6 +60,9 @@ func (f *analysisFlags) options() (trace.Options, error) {
 		return o, usageErr("--max-bytes %d: negative", f.maxBytes)
 	}
 	o.MaxPacket, o.MaxBytes = f.maxPacket, f.maxBytes
+	if o.MaxBytes == 0 {
+		o.MaxBytes = defaultMaxBytes
+	}
 	return o, nil
 }
 

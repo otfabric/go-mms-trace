@@ -54,7 +54,7 @@ Nothing here is certified or a conformance statement. Gaps are in [LIMITATIONS.m
 | Commands `info`, `associations`, `transactions`, `reports`, `goose`, `sv`, `version`, `completion` | golden outputs of every command and format on the fixtures (`cmd/mmstracectl/golden_test.go`), CI job `cli` |
 | Exit codes 0, 2, 3, 10, 130 | `TestExitCodes`, `TestExitCode`, `TestWriteErrors`, `TestInterrupted` in `cmd/mmstracectl/main_test.go` |
 | `MMSTRACECTL_*` environment variables, filters, other ports, standard input | `TestEnvironment`, `TestFilters`, `TestOtherPorts`, `TestStdin` |
-| `--max-bytes`: a capture past the limit is printed up to it, then exit 3 | `TestMaxBytesFlag` |
+| `--max-bytes`: a capture past the limit is printed up to it, then exit 3; without the flag the default of 143,165,576 bytes applies | `TestMaxBytesFlag`, `TestDefaultMaxBytes` |
 | Names of a capture written as printable text in text and CSV output, and escaped in JSON | `TestPrintable`, `TestTextAndCSVArePrintable` (every command and format on a result whose names hold control characters), `TestControlCharactersOfACapture` (from a capture to the output) |
 | Same numbers as the library | `TestCLIEqualsLibrary` |
 | Platforms: linux/amd64, linux/arm64, darwin/arm64, darwin/amd64, windows/amd64, windows/arm64 built and tested; linux/arm (v7) built only; the tests of both modules run on linux/386 every night | `targets` job in `.github/workflows/ci.yml`; `test-386` job in `.github/workflows/nightly.yml` |

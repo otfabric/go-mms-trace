@@ -28,7 +28,7 @@ A capture argument is a path, or `-` for standard input (alone). Several capture
 | `--format` | all | `text` | `text` or `json`; also `csv` for `transactions`, `reports`, `goose` and `sv` |
 | `--port` | all but `version` | `102` | TCP ports of MMS servers, comma-separated (1 to 65535, at least one) |
 | `--max-packet` | all but `version` | `0` | Largest packet record read, bytes (0: 256 KiB; negative is a usage error; a value above 4 GiB bounds nothing) |
-| `--max-bytes` | all but `version` | `0` | Most bytes of a capture read, counted after decompression (0: 16 GiB; negative is a usage error). A capture that goes on past it is printed up to there, then the command exits 3 |
+| `--max-bytes` | all but `version` | `0` | Most bytes of a capture read, counted after decompression (0: 143,165,576, about 136 MiB, so that the result held in memory stays within about 4 GiB; negative is a usage error). A capture that goes on past it is printed up to there, then the command exits 3. To read larger captures, raise it to about a thirtieth of the memory the command may use (`--max-bytes 17179869184` is the 16 GiB of v0.4.9 and earlier) |
 | `--service` | `transactions` | | Only these services (`Read`, `Write`, `GetNameList`, ...; any case) |
 | `--status` | `transactions` | | Only these statuses: `ok`, `error`, `reject`, `uncertain`, `unanswered`, `orphan`, `pending` |
 | `--assoc` | `transactions` | | Only these association IDs (from 1) |

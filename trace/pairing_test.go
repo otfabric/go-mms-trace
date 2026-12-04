@@ -29,7 +29,7 @@ func readExchange(t testing.TB) exchange {
 		if _, err := c.ReadObject(ctx, hz()); err != nil {
 			t.Fatal(err)
 		}
-		_ = c.Abort(ctx)
+		_ = settled(ctx, t, c).Abort(ctx)
 	})
 	var e exchange
 	for i, u := range units {

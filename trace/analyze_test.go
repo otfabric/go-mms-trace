@@ -35,7 +35,7 @@ func standardWork(t testing.TB) func(context.Context, *mms.Client) {
 		if err := c.FileDelete(ctx, "x"); err == nil {
 			t.Fatal("FileDelete succeeded")
 		}
-		if err := c.Close(ctx); err != nil {
+		if err := settled(ctx, t, c).Close(ctx); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -128,7 +128,7 @@ func TestAnalyzeEdges(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		if err := c.Abort(ctx); err != nil {
+		if err := settled(ctx, t, c).Abort(ctx); err != nil {
 			t.Fatal(err)
 		}
 	})
@@ -291,7 +291,7 @@ func TestAnalyzeTraceEnds(t *testing.T) {
 		if _, err := c.ReadObject(ctx, hz()); err != nil {
 			t.Fatal(err)
 		}
-		_ = c.Abort(ctx)
+		_ = settled(ctx, t, c).Abort(ctx)
 	})
 	c := newCapture(t)
 	c.handshake()

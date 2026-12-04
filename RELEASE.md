@@ -1,5 +1,23 @@
 # go-mms-trace Releases
 
+## v0.5.2
+
+**Date:** 2026-12-04
+**Previous release:** v0.5.1
+
+No library code changes.
+
+### Changed
+
+- Built on go-mms v1.18.0 (was v1.16.0) and go-iec61850 v1.31.0 (was v1.25.2), the library and `mmstracectl` (ARCHITECTURE.md's dependency table now names them). Those releases change how a go-mms client and a go-iec61850 subscriber call application code (go-mms RELEASE.md v1.17.0 and v1.18.0, go-iec61850 RELEASE.md v1.26.0 to v1.31.0). The library decodes captured traffic with `mms.DecodeTSDU` and the GOOSE and SV decoders (`goose.Decode`, `sv.Decode`) and uses no client, server or subscriber, so its output is unchanged: the golden files and the expected results of the public captures pass unchanged. `mmstracectl` stays on go-mms-trace v0.4.8.
+
+### Testing
+
+- The tests that record an association with a go-mms client wait for the client's `RawHook` observations (`Client.FlushObservations`) before they call `Close` or `Abort`: go-mms v1.18.0 delivers them on a goroutine of its own, and `Close` and `Abort` drop what is still queued behind an observation being delivered when they are called (go-mms RELEASE.md v1.18.0). Without the wait, a slow run lost the later units and `TestAnalyzeAssociation`, `TestAnalyzeEdges`, `TestAnalyzeTraceEnds` and `TestDefaultMaxBytesBudget` failed.
+- The same recorders put each request before its answer (`requestsFirst`): both directions now share one queue, so a response can be observed before the request it answers when the two cross (go-mms RELEASE.md v1.18.0), and the generated capture listed the answer first. Requests and answers pair by PDU kind and invoke ID; a reject answers the confirmed request it names. Test: `TestRequestsFirst`.
+
+---
+
 ## v0.5.1
 
 **Date:** 2026-12-04

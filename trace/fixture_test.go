@@ -40,7 +40,7 @@ func buildFixture(t *testing.T) []byte {
 				t.Fatal(err)
 			}
 		}
-		if err := c.Abort(ctx); err != nil {
+		if err := settled(ctx, t, c).Abort(ctx); err != nil {
 			t.Fatal(err)
 		}
 	})

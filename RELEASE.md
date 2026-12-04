@@ -9,7 +9,11 @@ No library code changes.
 
 ### Changed
 
-- Built on go-mms v1.18.0 (was v1.16.0) and go-iec61850 v1.31.0 (was v1.25.2), the library and `mmstracectl` (ARCHITECTURE.md's dependency table now names them). Those releases change how a go-mms client and a go-iec61850 subscriber call application code (go-mms RELEASE.md v1.17.0 and v1.18.0, go-iec61850 RELEASE.md v1.26.0 to v1.31.0). The library decodes captured traffic with `mms.DecodeTSDU` and the GOOSE and SV decoders (`goose.Decode`, `sv.Decode`) and uses no client, server or subscriber, so its output is unchanged: the golden files and the expected results of the public captures pass unchanged. The tests that run go-mms clients and servers to record associations pass unchanged too. `mmstracectl` stays on go-mms-trace v0.4.8.
+- Built on go-mms v1.18.0 (was v1.16.0) and go-iec61850 v1.31.0 (was v1.25.2), the library and `mmstracectl` (ARCHITECTURE.md's dependency table now names them). Those releases change how a go-mms client and a go-iec61850 subscriber call application code (go-mms RELEASE.md v1.17.0 and v1.18.0, go-iec61850 RELEASE.md v1.26.0 to v1.31.0). The library decodes captured traffic with `mms.DecodeTSDU` and the GOOSE and SV decoders (`goose.Decode`, `sv.Decode`) and uses no client, server or subscriber, so its output is unchanged: the golden files and the expected results of the public captures pass unchanged. `mmstracectl` stays on go-mms-trace v0.4.8.
+
+### Testing
+
+- The tests that record an association with a go-mms client wait for the client's `RawHook` observations (`Client.FlushObservations`) before they call `Close` or `Abort`: go-mms v1.18.0 delivers them on a goroutine of its own, and `Close` and `Abort` drop what is still queued behind an observation being delivered when they are called (go-mms RELEASE.md v1.18.0). Without the wait, a slow run lost the later units and `TestAnalyzeAssociation`, `TestAnalyzeEdges`, `TestAnalyzeTraceEnds` and `TestDefaultMaxBytesBudget` failed.
 
 ---
 

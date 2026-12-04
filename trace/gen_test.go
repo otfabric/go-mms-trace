@@ -26,6 +26,18 @@ type unit struct {
 	data []byte
 }
 
+// settled returns c once the RawHook has seen every unit of c so far.
+// go-mms (v1.18.0) delivers RawHook observations on a goroutine of its
+// own, and Close and Abort do not wait for one that is being delivered
+// when they are called: they drop what is still queued behind it.
+func settled(ctx context.Context, t testing.TB, c *mms.Client) *mms.Client {
+	t.Helper()
+	if err := c.FlushObservations(ctx); err != nil {
+		t.Fatal(err)
+	}
+	return c
+}
+
 // recordAssociation runs a real go-mms client against a go-mms server
 // over TCP and records every unit the client sent and received.
 func recordAssociation(t testing.TB, work func(context.Context, *mms.Client)) []unit {
@@ -67,6 +79,11 @@ func recordAssociation(t testing.TB, work func(context.Context, *mms.Client)) []
 		t.Fatal(err)
 	}
 	work(ctx, c)
+	// go-mms hands RawHook observations to the hook on a goroutine of
+	// its own (v1.18.0); wait for the last ones.
+	if err := c.FlushObservations(ctx); err != nil {
+		t.Fatal(err)
+	}
 	mu.Lock()
 	defer mu.Unlock()
 	return append([]unit(nil), units...)
@@ -299,7 +316,12 @@ func recordReport(t testing.TB) []unit {
 	case <-ctx.Done():
 		t.Fatal("no report")
 	}
-	_ = c.Abort(ctx)
+	_ = settled(ctx, t, c).Abort(ctx)
+	// go-mms hands RawHook observations to the hook on a goroutine of
+	// its own (v1.18.0); wait for the last ones.
+	if err := c.FlushObservations(ctx); err != nil {
+		t.Fatal(err)
+	}
 	mu.Lock()
 	defer mu.Unlock()
 	return append([]unit(nil), units...)

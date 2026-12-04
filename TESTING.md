@@ -99,6 +99,23 @@ The library has one entry point, `trace.Analyze`: synchronous, in the caller's g
 | L14 Failure during startup | yes | `TestErrorChain`: a reader that fails at its first byte, inside the file header and inside the gzip stream returns no result and an error that wraps `ErrFormat` and the reader's error; nothing is acquired before the format is known |
 | L15 `Shutdown(ctx)` | n/a | |
 
+The callback isolation rows C1 to C12 (otfabric/engineering `standards/concurrency.md`, policy 1.8, CONC-R01 and CONC-R02) test application code that a library runs under its locks or on goroutines it shares. This library has no such site. The only code `Analyze` receives from the caller is the `io.Reader` of the capture and the `context.Context`, both used synchronously on the caller's goroutine. The library starts no goroutine and has no lock, logger, hook, queue, reservation or `Close`, and `Options` holds no function. Every row is n/a:
+
+| Row | Reason it does not apply |
+|---|---|
+| C1 A callback blocks indefinitely | n/a: no callback. A reader that blocks blocks only the `Analyze` call that reads it; concurrent calls share nothing (`TestConcurrentAnalyze`) |
+| C2 A callback re-enters the API that called it | n/a: no callback; a reader that calls `Analyze` starts an independent pass, and no lock is held |
+| C3 A callback calls another API of the library | n/a: no callback and no lock to order |
+| C4 A callback calls `Close` | n/a: no type has `Close` |
+| C5 Every execution reservation is occupied | n/a: no execution reservation or budget |
+| C6 Timeouts repeat under sustained load | n/a: no timeout, goroutine, queue or reservation; cancellation is the caller's context, checked between packets (`TestCancel`) |
+| C7 A result arrives after its deadline, session end or `Close` | n/a: no callback result is applied; a cancelled pass returns no result (`TestCancel`) |
+| C8 An observer or event consumer blocks or fails during a state change | n/a: no observer, event consumer or logger; everything is in the returned `Result` ([OBSERVABILITY.md](OBSERVABILITY.md)) |
+| C9 A store commits and then fails or stops responding | n/a: no store or persistence |
+| C10 A callback panics or calls `runtime.Goexit` during a concurrent mutation | n/a: no callback, no lock and no state shared between calls |
+| C11 Shutdown while a callback is abandoned | n/a: no shutdown and no worker |
+| C12 No callback is configured | n/a: nothing can be configured that the library calls |
+
 Ownership (otfabric/engineering `standards/safety.md`, SAFE-R02) is tested the same way: `TestResultIsOwned` overwrites the input after the call and everything reachable from the result, and compares the next result with the first; `TestDataIsNotKept` overwrites the bytes the TCP stage delivers after every call.
 
 ## 7. Benchmarks

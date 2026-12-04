@@ -14,6 +14,7 @@ No library code changes.
 ### Testing
 
 - The tests that record an association with a go-mms client wait for the client's `RawHook` observations (`Client.FlushObservations`) before they call `Close` or `Abort`: go-mms v1.18.0 delivers them on a goroutine of its own, and `Close` and `Abort` drop what is still queued behind an observation being delivered when they are called (go-mms RELEASE.md v1.18.0). Without the wait, a slow run lost the later units and `TestAnalyzeAssociation`, `TestAnalyzeEdges`, `TestAnalyzeTraceEnds` and `TestDefaultMaxBytesBudget` failed.
+- The same recorders put each request before its answer (`requestsFirst`): both directions now share one queue, so a response can be observed before the request it answers when the two cross (go-mms RELEASE.md v1.18.0), and the generated capture listed the answer first. Requests and answers pair by PDU kind and invoke ID; a reject answers the confirmed request it names. Test: `TestRequestsFirst`.
 
 ---
 

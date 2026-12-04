@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/binary"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -24,6 +25,73 @@ import (
 type unit struct {
 	dir  string
 	data []byte
+}
+
+// requestsFirst moves each request recorded after its answer to just
+// before the answer. go-mms (v1.15.0) calls the send-side RawHook after
+// the write and, since v1.18.0, queues both directions for one delivery
+// goroutine, so a response can be observed before the request it answers
+// (its ObservationQueueOptions). Requests and answers pair by PDU kind
+// (initiate, conclude, cancel, confirmed; a response or an error answers
+// a request, a reject with an invoke ID a confirmed request) and, for
+// confirmed and cancel PDUs, by invoke ID.
+func requestsFirst(units []unit) {
+	type key struct {
+		kind     string
+		invokeID uint32
+	}
+	keyOf := func(u unit, dir string) (key, bool) {
+		if u.dir != dir {
+			return key{}, false
+		}
+		c, err := mms.DecodeTSDU(u.data)
+		if err != nil || c.PDU == nil {
+			return key{}, false
+		}
+		kind, ok := strings.CutSuffix(c.PDU.Kind, "-request")
+		if dir == mms.RawHookRecv {
+			kind, ok = strings.CutSuffix(c.PDU.Kind, "-response")
+			if !ok {
+				kind, ok = strings.CutSuffix(c.PDU.Kind, "-error")
+			}
+			if c.PDU.Kind == "reject" {
+				kind, ok = "confirmed", true // a reject of a confirmed request
+			}
+		}
+		switch {
+		case !ok:
+			return key{}, false
+		case kind == "initiate" || kind == "conclude":
+			return key{kind: kind}, true
+		case (kind == "confirmed" || kind == "cancel") && c.PDU.HasInvokeID:
+			return key{kind, c.PDU.InvokeID}, true
+		}
+		return key{}, false
+	}
+	open := map[key]int{}
+	for i := 0; i < len(units); i++ {
+		if k, ok := keyOf(units[i], mms.RawHookSend); ok {
+			open[k]++
+			continue
+		}
+		k, ok := keyOf(units[i], mms.RawHookRecv)
+		if !ok {
+			continue
+		}
+		if open[k] > 0 {
+			open[k]--
+			continue
+		}
+		for j := i + 1; j < len(units); j++ {
+			if rk, ok := keyOf(units[j], mms.RawHookSend); ok && rk == k {
+				req := units[j]
+				copy(units[i+1:j+1], units[i:j])
+				units[i] = req
+				i++ // the answer, now at i, has its request
+				break
+			}
+		}
+	}
 }
 
 // settled returns c once the RawHook has seen every unit of c so far.
@@ -86,7 +154,9 @@ func recordAssociation(t testing.TB, work func(context.Context, *mms.Client)) []
 	}
 	mu.Lock()
 	defer mu.Unlock()
-	return append([]unit(nil), units...)
+	out := append([]unit(nil), units...)
+	requestsFirst(out)
+	return out
 }
 
 // capture builds a pcap file.
@@ -324,5 +394,33 @@ func recordReport(t testing.TB) []unit {
 	}
 	mu.Lock()
 	defer mu.Unlock()
-	return append([]unit(nil), units...)
+	out := append([]unit(nil), units...)
+	requestsFirst(out)
+	return out
+}
+
+// TestRequestsFirst: a recording in which every request was observed
+// after its answer is put back in the order of the exchange.
+func TestRequestsFirst(t *testing.T) {
+	units := recordAssociation(t, standardWork(t))
+	crossed := append([]unit(nil), units...)
+	swapped := 0
+	for i := 0; i+1 < len(crossed); i++ {
+		if crossed[i].dir == mms.RawHookSend && crossed[i+1].dir == mms.RawHookRecv {
+			if c, err := mms.DecodeTSDU(crossed[i].data); err == nil && c.PDU != nil && strings.HasSuffix(c.PDU.Kind, "-request") {
+				crossed[i], crossed[i+1] = crossed[i+1], crossed[i]
+				swapped++
+				i++
+			}
+		}
+	}
+	if swapped < 5 {
+		t.Fatalf("%d requests crossed; want the five of standardWork at least", swapped)
+	}
+	requestsFirst(crossed)
+	for i := range units {
+		if crossed[i].dir != units[i].dir || !bytes.Equal(crossed[i].data, units[i].data) {
+			t.Fatalf("unit %d is %s, want %s", i, crossed[i].dir, units[i].dir)
+		}
+	}
 }

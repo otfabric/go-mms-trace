@@ -1,5 +1,24 @@
 # go-mms-trace Releases
 
+## v0.5.0
+
+**Date:** 2026-12-04
+**Previous release:** v0.4.9
+
+### Breaking
+
+No exported identifier is added or removed. The behaviour below changes.
+
+- **The default of `Options.MaxBytes` is 143,165,576 bytes (about 136 MiB) of capture, counted after decompression (was 16 GiB).** `DefaultMaxBytes` is now derived from a documented memory budget of 4 GiB for the `Result`, divided by the measured 30 bytes of result per byte of capture (SECURITY.md), so that the memory of a result is bounded at the defaults. Who notices: an application that leaves `Options.MaxBytes` at zero and reads captures larger than about 136 MiB after decompression (for example an hour of one Sampled Values stream, about 2.5 GiB): `Analyze` now returns the result up to the limit with an error wrapping `ErrLimit`, where it read the whole capture before. To restore the previous behaviour, set the limit explicitly: `Options{MaxBytes: 16 << 30}`. To read larger captures with a known memory budget, set it to about a thirtieth of the memory the result may take (API.md).
+- **The error of an input past `Options.MaxBytes` names the limit:** `trace: capture beyond a limit: more than N bytes after decompression (MaxBytes)` (was `... more than N bytes`). It still wraps `ErrLimit`; only code that matches the text instead of using `errors.Is` notices.
+
+### Changed
+
+- `mmstracectl` of this release is still built on go-mms-trace v0.4.8, so its `--max-bytes` default stays 16 GiB until the command is built on this release; `--max-bytes 143165576` gives it the new default now.
+- The default and how to raise it are documented in API.md, ARCHITECTURE.md (limits table), SECURITY.md, LIMITATIONS.md and README.md. New test `TestDefaultMaxBytesBudget` (`trace`): at the defaults a gzip capture that unpacks past `DefaultMaxBytes` ends with `ErrLimit` at the limit, and a normal capture is read whole.
+
+---
+
 ## v0.4.9
 
 **Date:** 2026-11-30

@@ -39,11 +39,15 @@ var maxTSDU = MaxTSDU
 
 // The defaults of the limits in Options.
 const (
-	// DefaultMaxBytes is the default of Options.MaxBytes: 16 GiB of
-	// capture, counted after decompression. An hour of one Sampled Values
-	// stream at 4800 frames a second is about 2.5 GiB, and capture tools
-	// rotate their files well below this size.
-	DefaultMaxBytes int64 = pcapio.DefaultMaxBytes
+	// DefaultMaxBytes is the default of Options.MaxBytes: 143,165,576
+	// bytes (about 136 MiB) of capture, counted after decompression. It is
+	// derived from a memory budget of 4 GiB for the result: a result takes
+	// up to about 30 bytes of memory for each byte of capture read
+	// (SECURITY.md), so at the defaults a result stays within about 4 GiB.
+	// An application that trusts its captures, or can afford more memory,
+	// sets Options.MaxBytes to about a thirtieth of the memory it gives the
+	// result.
+	DefaultMaxBytes int64 = memoryBudget / resultBytesPerByte
 	// DefaultMaxInterfaces is the default of Options.MaxInterfaces: 65,536
 	// capture interfaces over all pcapng sections of one input. A capture
 	// has a handful per section.
@@ -59,6 +63,15 @@ const (
 	DefaultMaxAssembly = 64 << 20
 )
 
+const (
+	// memoryBudget is the memory a result may take at the defaults: 4 GiB.
+	memoryBudget = 4 << 30
+	// resultBytesPerByte is the memory a result takes for each byte of
+	// capture read, at most: 28 measured for the shortest confirmed
+	// request (SECURITY.md, TestMaxBytes), rounded up.
+	resultBytesPerByte = 30
+)
+
 // Options configure an analysis. The zero value takes every default.
 type Options struct {
 	// Ports are the server TCP ports of MMS; nil is DefaultPorts.
@@ -67,12 +80,13 @@ type Options struct {
 	// value above what a record can declare (4 GiB) bounds nothing.
 	MaxPacket int
 	// MaxBytes bounds the capture that is read, in bytes after
-	// decompression; zero or negative is DefaultMaxBytes. An input that
-	// goes on past it ends the analysis with the results so far and an
-	// error wrapping ErrLimit. The memory an analysis needs grows with the
-	// capture, so an application that reads captures it does not trust
-	// sets this to what it can afford (SECURITY.md). math.MaxInt64 bounds
-	// nothing.
+	// decompression; zero or negative is DefaultMaxBytes (about 136 MiB,
+	// for a result of at most about 4 GiB). An input that goes on past it
+	// ends the analysis with the results so far and an error wrapping
+	// ErrLimit. The memory of a result grows with the capture, up to about
+	// 30 bytes for each byte read (SECURITY.md): to read larger captures,
+	// set this to about a thirtieth of the memory the result may take.
+	// math.MaxInt64 bounds nothing.
 	MaxBytes int64
 	// MaxInterfaces bounds the capture interfaces of a pcapng input, over
 	// all its sections; zero or negative is DefaultMaxInterfaces. A further
@@ -124,6 +138,9 @@ func Analyze(ctx context.Context, r io.Reader, o Options) (*Result, error) {
 	}
 	if o.MaxAssembly <= 0 {
 		o.MaxAssembly = DefaultMaxAssembly
+	}
+	if o.MaxBytes <= 0 {
+		o.MaxBytes = DefaultMaxBytes
 	}
 	rd, err := pcapio.NewReader(r, pcapio.Options{MaxPacket: o.MaxPacket, MaxBytes: o.MaxBytes,
 		MaxInterfaces: o.MaxInterfaces, MaxSections: o.MaxSections})

@@ -37,7 +37,7 @@ The input as a whole and every buffer of the pipeline are bounded, in bytes and 
 
 | Limit | Value | Where | What happens beyond it |
 |---|---|---|---|
-| Capture read | 16 GiB, counted after decompression (`Options.MaxBytes`, `DefaultMaxBytes`). An hour of one Sampled Values stream at 4800 frames a second is about 2.5 GiB, and capture tools rotate their files well below 16 GiB | pcapio | the read ends there: `ErrLimit`, with the result so far |
+| Capture read | 143,165,576 bytes (about 136 MiB), counted after decompression (`Options.MaxBytes`, `DefaultMaxBytes`): a memory budget of 4 GiB for the result over the 30 bytes of result a byte of capture can take ([SECURITY.md](SECURITY.md#captures-are-untrusted-input)). Larger captures need a higher `Options.MaxBytes` (an hour of one Sampled Values stream at 4800 frames a second is about 2.5 GiB) | pcapio | the read ends there: `ErrLimit`, with the result so far |
 | Packet record | 256 KiB (`Options.MaxPacket`) | pcapio | the record is damage: `ErrCorrupt` (pcap) or a skipped block (pcapng, `File.SkippedBlocks`) |
 | pcapng block | 16 MiB | pcapio | damage: `ErrCorrupt` |
 | pcapng interfaces | 65,536 over all sections (`Options.MaxInterfaces`, `DefaultMaxInterfaces`). A capture has a handful per section; a file merged from thousands of captures stays below it | pcapio | a further interface is skipped with the packets captured on it (`File.SkippedBlocks`) |
@@ -55,7 +55,7 @@ The input as a whole and every buffer of the pipeline are bounded, in bytes and 
 
 **Work.** A packet costs an amount of work that does not grow with the number of connections tracked: a connection is found by a map, the least recently seen one is the end of a list, the connection that gives up a hole at the total out-of-order budget is the first of a heap of the connections that hold bytes, and the direction that gives up its assembly is the end of a list. Within one direction a held segment is put in sequence order among at most 8,192 others (1 MiB at 128 bytes each), and a fragment among those of its datagram.
 
-**The result.** The `Result` itself is held in memory and is not bounded other than by `Options.MaxBytes`: every association, transaction (with its decoded PDUs), report and stream. Its size grows with the number of transactions and reports in the capture, up to about 30 times the bytes of capture read ([SECURITY.md](SECURITY.md#captures-are-untrusted-input)). During the pass a GOOSE stream also keeps every (stNum, sqNum) pair it has seen and a count per second of capture time; they are let go before `Analyze` returns. See [LIMITATIONS.md](LIMITATIONS.md#memory).
+**The result.** The `Result` itself is held in memory and is not bounded other than by `Options.MaxBytes`: every association, transaction (with its decoded PDUs), report and stream. Its size grows with the number of transactions and reports in the capture, up to about 30 times the bytes of capture read ([SECURITY.md](SECURITY.md#captures-are-untrusted-input)); at the default of `Options.MaxBytes` that is about 4 GiB. During the pass a GOOSE stream also keeps every (stNum, sqNum) pair it has seen and a count per second of capture time; they are let go before `Analyze` returns. See [LIMITATIONS.md](LIMITATIONS.md#memory).
 
 ## 3. Packages
 

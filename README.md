@@ -121,7 +121,7 @@ func main() {
 }
 ```
 
-`trace.Analyze` reads the whole capture and returns a `trace.Result`; there is no streaming API. A damaged file returns what was read before the damage together with an error wrapping `trace.ErrCorrupt`; a capture larger than `Options.MaxBytes` (16 GiB after decompression by default) returns what was read up to the limit with an error wrapping `trace.ErrLimit`. The transactions keep the decoded PDUs (`mms.CapturedPDU`) of their request and response, so the result grows with the capture: an application that reads captures it does not trust sets `Options.MaxBytes` ([SECURITY.md](SECURITY.md)). The API is in [API.md](API.md).
+`trace.Analyze` reads the whole capture and returns a `trace.Result`; there is no streaming API. A damaged file returns what was read before the damage together with an error wrapping `trace.ErrCorrupt`; a capture larger than `Options.MaxBytes` (about 136 MiB after decompression by default, which keeps a result within about 4 GiB) returns what was read up to the limit with an error wrapping `trace.ErrLimit`. The transactions keep the decoded PDUs (`mms.CapturedPDU`) of their request and response, so the result grows with the capture, up to about 30 bytes for each byte read: to read larger captures, set `Options.MaxBytes` to about a thirtieth of the memory the result may take ([SECURITY.md](SECURITY.md)). The API is in [API.md](API.md).
 
 ## Documentation
 

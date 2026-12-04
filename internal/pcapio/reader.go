@@ -65,10 +65,10 @@ const (
 	DefaultMaxPacket = 256 << 10 // largest captured packet accepted
 	DefaultMaxBlock  = 16 << 20  // largest pcapng block skipped over
 	// DefaultMaxBytes is the number of bytes read from one input, counted
-	// after decompression: 16 GiB. An hour of one Sampled Values stream at
-	// 4800 frames a second is about 2.5 GiB, and capture tools rotate their
-	// files well below this size.
-	DefaultMaxBytes = 16 << 30
+	// after decompression: about 136 MiB, a thirtieth of 4 GiB. It equals
+	// trace.DefaultMaxBytes, which derives it from the memory budget of a
+	// result (TestDefaultMaxBytesBudget).
+	DefaultMaxBytes = (4 << 30) / 30
 	// DefaultMaxInterfaces is the number of interfaces kept from one input,
 	// over all its sections. Captures have a handful per section; a file
 	// merged from thousands of captures stays below it.
@@ -365,7 +365,7 @@ func (rd *Reader) end(err error, inside bool) error {
 	}
 	rd.done = true
 	if errors.Is(err, ErrLimit) {
-		return fmt.Errorf("%w: more than %d bytes", ErrLimit, rd.opts.MaxBytes)
+		return fmt.Errorf("%w: more than %d bytes after decompression (MaxBytes)", ErrLimit, rd.opts.MaxBytes)
 	}
 	return fmt.Errorf("%w: reading at offset %d: %w", ErrCorrupt, rd.off, err)
 }

@@ -17,7 +17,7 @@ Nothing here is certified or a conformance statement. Gaps are in [LIMITATIONS.m
 | pcapng: sections, interfaces, enhanced, simple and obsolete packet blocks, timestamp resolution and offset | yes | pcapng unit tests | yes (QUT-ZSS-2023-MMS captures) | fuzzed (`FuzzPcapngReader`); frame numbers and lengths of a generated file cross-checked with tshark when installed (`TestTshark`) |
 | gzip input | yes | unit tests in `internal/pcapio`; through `Analyze` in `TestMaxBytes` and `TestErrorChain` | no | no gzip capture among the committed captures |
 | Damage handling (`ErrCorrupt` with its cause, truncated tail, skipped blocks, times past the range) | yes | yes (`testdata/damaged.pcap`, `TestErrorChain`, `TestTimeOutOfRange`) | no | |
-| Limits on the input as a whole (`Options.MaxBytes`, `MaxInterfaces`, `MaxSections`; `ErrLimit`) | yes | yes (`TestMaxBytes`, `TestInterfaceAndSectionLimits`) | no | each with an allocation budget ([TESTING.md](../TESTING.md#5-limits-and-budgets)) |
+| Limits on the input as a whole (`Options.MaxBytes`, `MaxInterfaces`, `MaxSections`; `ErrLimit`) | yes | yes (`TestMaxBytes`, `TestDefaultMaxBytesBudget`, `TestInterfaceAndSectionLimits`) | no | each with an allocation budget ([TESTING.md](../TESTING.md#5-limits-and-budgets)) |
 | Link types: Ethernet with VLAN tags, Linux cooked v1 and v2, null, loop, raw, raw IPv4 and IPv6 | yes | Ethernet only | Ethernet | the other link types by unit tests in `internal/link`; fuzzed (`FuzzLinkIPTCP`) |
 | IPv4 and IPv6, IP fragment reassembly | yes | IPv4; IPv4 fragments (`TestAnalyzeFragments`) | IPv4 | IPv6 and fragments by unit tests in `internal/link`; fragment sequences fuzzed against the reassembly rule (`FuzzDefragSequence`) |
 | TCP reassembly: midstream start, gaps, retransmissions, out-of-order, epochs, eviction | yes | yes (gaps, midstream, resets) | yes | the rest by unit tests in `internal/flow`; segment sequences fuzzed (`FuzzSegments`); the tests also run on linux/386 every night |
@@ -54,7 +54,7 @@ Nothing here is certified or a conformance statement. Gaps are in [LIMITATIONS.m
 | Commands `info`, `associations`, `transactions`, `reports`, `goose`, `sv`, `version`, `completion` | golden outputs of every command and format on the fixtures (`cmd/mmstracectl/golden_test.go`), CI job `cli` |
 | Exit codes 0, 2, 3, 10, 130 | `TestExitCodes`, `TestExitCode`, `TestWriteErrors`, `TestInterrupted` in `cmd/mmstracectl/main_test.go` |
 | `MMSTRACECTL_*` environment variables, filters, other ports, standard input | `TestEnvironment`, `TestFilters`, `TestOtherPorts`, `TestStdin` |
-| `--max-bytes`: a capture past the limit is printed up to it, then exit 3 | `TestMaxBytesFlag` |
+| `--max-bytes`: a capture past the limit is printed up to it, then exit 3; without the flag the default of 143,165,576 bytes applies | `TestMaxBytesFlag`, `TestDefaultMaxBytes` |
 | Names of a capture written as printable text in text and CSV output, and escaped in JSON | `TestPrintable`, `TestTextAndCSVArePrintable` (every command and format on a result whose names hold control characters), `TestControlCharactersOfACapture` (from a capture to the output) |
 | Same numbers as the library | `TestCLIEqualsLibrary` |
 | Platforms: linux/amd64, linux/arm64, darwin/arm64, darwin/amd64, windows/amd64, windows/arm64 built and tested; linux/arm (v7) built only; the tests of both modules run on linux/386 every night | `targets` job in `.github/workflows/ci.yml`; `test-386` job in `.github/workflows/nightly.yml` |

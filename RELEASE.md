@@ -1,5 +1,24 @@
 # go-mms-trace Releases
 
+## v0.5.0
+
+**Date:** 2026-12-04
+**Previous release:** v0.4.9
+
+### Breaking
+
+No exported identifier is added or removed. The behaviour below changes.
+
+- **The default bound on the capture read is 143,165,576 bytes (about 136 MiB), counted after decompression (was 16 GiB), in the library (`Options.MaxBytes`, `DefaultMaxBytes`) and in `mmstracectl` (`--max-bytes` 0, `MMSTRACECTL_MAX_BYTES`).** The default is derived from a documented memory budget of 4 GiB for the `Result`, divided by the measured 30 bytes of result per byte of capture (SECURITY.md), so that the memory of a result is bounded at the defaults. Who notices: an application that leaves `Options.MaxBytes` at zero, and a user of `mmstracectl` without `--max-bytes`, reading captures larger than about 136 MiB after decompression (for example an hour of one Sampled Values stream, about 2.5 GiB). `Analyze` now returns the result up to the limit with an error wrapping `ErrLimit`, and `mmstracectl` prints what was read up to the limit and exits 3, where both read the whole capture before. To restore the previous behaviour, set the bound explicitly: `Options{MaxBytes: 16 << 30}` in the library, `--max-bytes 17179869184` for `mmstracectl`. To read larger captures with a known memory budget, set it to about a thirtieth of the memory the result may take (API.md, cmd/mmstracectl/README.md).
+- **The error of an input past `Options.MaxBytes` names the limit:** `trace: capture beyond a limit: more than N bytes after decompression (MaxBytes)` (was `... more than N bytes`). It still wraps `ErrLimit`; only code that matches the text instead of using `errors.Is` notices. `mmstracectl` prints this text once it is built on this release.
+
+### Changed
+
+- `mmstracectl` sets its default bound itself (143,165,576 bytes, as `DefaultMaxBytes`), since it is still built on go-mms-trace v0.4.8; when it moves to v0.5.0 or later it takes the library's constant.
+- The default and how to raise it are documented in API.md, ARCHITECTURE.md (limits table), SECURITY.md, LIMITATIONS.md, README.md, cmd/mmstracectl/README.md and cmd/mmstracectl/docs/exitcodes.md. New tests: `TestDefaultMaxBytesBudget` (`trace`): at the defaults a gzip capture that unpacks past `DefaultMaxBytes` ends with `ErrLimit` at the limit, and a normal capture is read whole; `TestDefaultMaxBytes` (`mmstracectl`): without `--max-bytes` the same kind of capture is printed up to the limit and the command exits 3.
+
+---
+
 ## v0.4.9
 
 **Date:** 2026-11-30

@@ -12,6 +12,8 @@ import (
 	"math"
 	"net/netip"
 	"runtime"
+	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/otfabric/go-cotp"
@@ -109,6 +111,70 @@ func TestMaxBytes(t *testing.T) {
 			if errors.Is(err, ErrLimit) != tc.limit || res == nil || (!tc.limit && (err != nil || len(res.Transactions) != 48 || res.File.UncompressedBytes != int64(len(small)))) {
 				t.Errorf("%s, MaxBytes %d of %d: err %v", name, tc.max, len(small), err)
 			}
+		}
+	}
+}
+
+// expanding returns a gzip capture of Ethernet frames of a type the
+// analysis ignores that unpacks to at least size bytes: a few hundred
+// KiB of file. The capture is written straight into the gzip stream, so
+// the test never holds it unpacked.
+func expanding(t testing.TB, size int64) []byte {
+	t.Helper()
+	var z bytes.Buffer
+	zw := gzip.NewWriter(&z)
+	w, err := pcapio.NewPcapWriter(zw, pcapio.PcapOptions{LinkType: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	frame := make([]byte, 64<<10)
+	binary.BigEndian.PutUint16(frame[12:], 0x88b5) // IEEE 802 local experimental
+	for n := int64(24); n < size; n += int64(16 + len(frame)) {
+		if err := w.WritePacket(1e9, 0, frame); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := errors.Join(w.Flush(), zw.Close()); err != nil {
+		t.Fatal(err)
+	}
+	return z.Bytes()
+}
+
+// TestDefaultMaxBytesBudget: DefaultMaxBytes keeps a result within 4 GiB
+// at the measured 30 bytes of result per byte of capture (SECURITY.md;
+// TestMaxBytes measures the ratio). At the defaults, a gzip capture that
+// unpacks past DefaultMaxBytes is read up to it and no further, and the
+// analysis ends with ErrLimit and an error that names the limit. A
+// capture within the default is read whole.
+func TestDefaultMaxBytesBudget(t *testing.T) {
+	const budget, ratio = 4 << 30, 30
+	if DefaultMaxBytes*ratio > budget || DefaultMaxBytes < budget/ratio-ratio {
+		t.Errorf("DefaultMaxBytes is %d: a result of up to %d bytes, for a budget of %d", DefaultMaxBytes, DefaultMaxBytes*ratio, int64(budget))
+	}
+	if pcapio.DefaultMaxBytes != DefaultMaxBytes {
+		t.Errorf("pcapio.DefaultMaxBytes %d, trace.DefaultMaxBytes %d", int64(pcapio.DefaultMaxBytes), DefaultMaxBytes)
+	}
+	const size = 160 << 20
+	gz := expanding(t, size)
+	if len(gz) > 1<<20 {
+		t.Fatalf("the gzip file has %d bytes", len(gz))
+	}
+	res, err := Analyze(context.Background(), bytes.NewReader(gz), Options{})
+	if !errors.Is(err, ErrLimit) || errors.Is(err, ErrCorrupt) || res == nil {
+		t.Fatalf("a %d-byte gzip file of %d bytes of capture at the defaults: err %v, result %v; want a result and ErrLimit", len(gz), size, err, res != nil)
+	}
+	if f := res.File; f.UncompressedBytes > DefaultMaxBytes || f.UncompressedBytes < DefaultMaxBytes-(64<<10+16) || !f.Gzip {
+		t.Errorf("%d bytes of capture read at the defaults (gzip %v); want at most DefaultMaxBytes, %d", f.UncompressedBytes, f.Gzip, DefaultMaxBytes)
+	}
+	if msg, want := err.Error(), "more than "+strconv.FormatInt(DefaultMaxBytes, 10)+" bytes after decompression (MaxBytes)"; !strings.Contains(msg, want) {
+		t.Errorf("error %q does not say %q", msg, want)
+	}
+	// A normal capture, plain and gzip, is read whole at the defaults.
+	small := requests(t, readExchange(t), 48)
+	for name, in := range map[string][]byte{"plain": small, "gzip": gzipped(t, small)} {
+		res, err := Analyze(context.Background(), bytes.NewReader(in), Options{})
+		if err != nil || res == nil || len(res.Transactions) != 48 || res.File.UncompressedBytes != int64(len(small)) {
+			t.Errorf("%s at the defaults: err %v", name, err)
 		}
 	}
 }

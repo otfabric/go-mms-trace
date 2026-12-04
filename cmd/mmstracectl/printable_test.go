@@ -5,8 +5,10 @@ package main
 import (
 	"bytes"
 	"compress/gzip"
+	"encoding/binary"
 	"encoding/csv"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/netip"
 	"os"
@@ -229,6 +231,53 @@ func TestControlCharactersOfACapture(t *testing.T) {
 	}
 	if named == 0 {
 		t.Log("the library did not decode a name with control characters: the printable form of a decoded name is covered by TestTextAndCSVArePrintable")
+	}
+}
+
+// TestDefaultMaxBytes: without --max-bytes, a gzip capture that unpacks
+// past the default (4 GiB / 30, as trace.DefaultMaxBytes) is read up to it
+// and no further: what was read is printed with the error, then the
+// command exits 3. The capture is a few hundred KiB of gzip that unpacks
+// to 160 MiB of Ethernet frames of a type the analysis ignores.
+func TestDefaultMaxBytes(t *testing.T) {
+	const size, limit = 160 << 20, (4 << 30) / 30
+	var gz bytes.Buffer
+	zw := gzip.NewWriter(&gz)
+	head := make([]byte, 24, 24+16)
+	binary.LittleEndian.PutUint32(head, 0xa1b2c3d4)
+	binary.LittleEndian.PutUint16(head[4:], 2)
+	binary.LittleEndian.PutUint16(head[6:], 4)
+	binary.LittleEndian.PutUint32(head[16:], 262144)
+	binary.LittleEndian.PutUint32(head[20:], 1) // Ethernet
+	frame := make([]byte, 64<<10)
+	binary.BigEndian.PutUint16(frame[12:], 0x88b5) // IEEE 802 local experimental
+	record := binary.LittleEndian.AppendUint32(make([]byte, 8), uint32(len(frame)))
+	record = binary.LittleEndian.AppendUint32(record, uint32(len(frame)))
+	record = append(record, frame...)
+	_, err := zw.Write(head)
+	for n := len(head); err == nil && n < size; n += len(record) {
+		_, err = zw.Write(record)
+	}
+	if err = errors.Join(err, zw.Close()); err != nil {
+		t.Fatal(err)
+	}
+	if gz.Len() > 1<<20 {
+		t.Fatalf("the gzip file has %d bytes", gz.Len())
+	}
+	path := filepath.Join(t.TempDir(), "large.pcap.gz")
+	if err := os.WriteFile(path, gz.Bytes(), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	code, out, errs := cli(t, nil, "info", "--format", "json", path)
+	var doc document[infoJSON]
+	if err := json.Unmarshal([]byte(out), &doc); err != nil {
+		t.Fatalf("exit %d, %v %s", code, err, errs)
+	}
+	f := doc.Files[0]
+	if code != exitInvalidInput || f.UncompressedBytes > limit || f.UncompressedBytes < limit-(64<<10+16) ||
+		!strings.Contains(f.Error, "limit") || !strings.Contains(errs, "limit") {
+		t.Errorf("a %d-byte gzip file of %d bytes of capture at the defaults: exit %d, %d bytes read, error %q, stderr %q; want exit %d at %d bytes",
+			gz.Len(), size, code, f.UncompressedBytes, f.Error, errs, exitInvalidInput, limit)
 	}
 }
 

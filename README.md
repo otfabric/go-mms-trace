@@ -49,7 +49,7 @@ Contributors build it from a checkout with `make build` (`./bin/mmstracectl`).
 | `sv CAPTURE...` | the Sampled Values streams with lost and repeated samples |
 | `version` | version, tag, commit, build date, libraries, Go version and platform |
 
-`--format` is `text` (default), `json` (one document per command) or `csv` (`transactions`, `reports`, `goose`, `sv`). `--port` sets the MMS server ports (default 102); `--max-bytes` bounds what is read of a capture, counted after decompression (default 16 GiB). Several captures are analysed one by one; `-` reads standard input. Output starts once every capture has been read to its end. Names of a capture are written as printable text: a control character shows as `\xNN`. Every flag can be set as `MMSTRACECTL_<FLAG>`. Exit codes: 0 success, 2 usage, 3 invalid input (also a damaged capture and one past `--max-bytes`, after printing what was read), 10 output or internal error, 130 interrupted. Details: [cmd/mmstracectl/README.md](cmd/mmstracectl/README.md).
+`--format` is `text` (default), `json` (one document per command) or `csv` (`transactions`, `reports`, `goose`, `sv`). `--port` sets the MMS server ports (default 102); `--max-bytes` bounds what is read of a capture, counted after decompression (default 143,165,576 bytes, about 136 MiB, which keeps the result within about 4 GiB of memory). Several captures are analysed one by one; `-` reads standard input. Output starts once every capture has been read to its end. Names of a capture are written as printable text: a control character shows as `\xNN`. Every flag can be set as `MMSTRACECTL_<FLAG>`. Exit codes: 0 success, 2 usage, 3 invalid input (also a damaged capture and one past `--max-bytes`, after printing what was read), 10 output or internal error, 130 interrupted. Details: [cmd/mmstracectl/README.md](cmd/mmstracectl/README.md).
 
 ```sh
 # What is in this capture? (testdata/substation.pcap is the generated fixture of a checkout)
@@ -121,7 +121,7 @@ func main() {
 }
 ```
 
-`trace.Analyze` reads the whole capture and returns a `trace.Result`; there is no streaming API. A damaged file returns what was read before the damage together with an error wrapping `trace.ErrCorrupt`; a capture larger than `Options.MaxBytes` (16 GiB after decompression by default) returns what was read up to the limit with an error wrapping `trace.ErrLimit`. The transactions keep the decoded PDUs (`mms.CapturedPDU`) of their request and response, so the result grows with the capture: an application that reads captures it does not trust sets `Options.MaxBytes` ([SECURITY.md](SECURITY.md)). The API is in [API.md](API.md).
+`trace.Analyze` reads the whole capture and returns a `trace.Result`; there is no streaming API. A damaged file returns what was read before the damage together with an error wrapping `trace.ErrCorrupt`; a capture larger than `Options.MaxBytes` (about 136 MiB after decompression by default, which keeps a result within about 4 GiB) returns what was read up to the limit with an error wrapping `trace.ErrLimit`. The transactions keep the decoded PDUs (`mms.CapturedPDU`) of their request and response, so the result grows with the capture, up to about 30 bytes for each byte read: to read larger captures, set `Options.MaxBytes` to about a thirtieth of the memory the result may take ([SECURITY.md](SECURITY.md)). The API is in [API.md](API.md).
 
 ## Documentation
 

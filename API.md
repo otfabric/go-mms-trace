@@ -35,7 +35,7 @@ The zero value takes every default.
 
 - `Ports` are the TCP server ports of MMS; `nil` means `DefaultPorts`. An empty non-nil slice matches no port. A TCP segment to or from none of these ports is counted as `other_tcp` in `Counters.Unsupported`.
 - `MaxPacket` bounds a packet record; zero or negative means 256 KiB. A larger record ends a pcap file with `ErrCorrupt` and is skipped in a pcapng file (`File.SkippedBlocks`). A value above what a record can declare (4 GiB) bounds nothing.
-- `MaxBytes` bounds the capture that is read, in bytes after decompression (`File.UncompressedBytes`); zero or negative means `DefaultMaxBytes`. A capture that goes on past it ends the analysis with the result so far and `ErrLimit`: no byte past the limit is read from the capture (the 24 bytes of a pcap file header are read whatever the limit). The memory of a result grows with the capture, so an application that reads captures it does not trust sets this to what it can afford ([SECURITY.md](SECURITY.md)). `math.MaxInt64` bounds nothing.
+- `MaxBytes` bounds the capture that is read, in bytes after decompression (`File.UncompressedBytes`); zero or negative means `DefaultMaxBytes` (about 136 MiB). A capture that goes on past it ends the analysis with the result so far and `ErrLimit`, whose message names the limit (`more than N bytes after decompression (MaxBytes)`): no byte past the limit is read from the capture (the 24 bytes of a pcap file header are read whatever the limit). The memory of a result grows with the capture, up to about 30 bytes for each byte read ([SECURITY.md](SECURITY.md)), and the default keeps it within about 4 GiB. To read larger captures, set `MaxBytes` to about a thirtieth of the memory the result may take (an application that trusts its captures, or analyses Sampled Values and GOOSE streams, whose results are far smaller, may set more); `math.MaxInt64` bounds nothing.
 - `MaxInterfaces` bounds the capture interfaces of a pcapng input, over all its sections; zero or negative means `DefaultMaxInterfaces`. A further interface is skipped together with the packets captured on it (`File.SkippedBlocks`).
 - `MaxSections` bounds the sections of a pcapng input; zero or negative means `DefaultMaxSections`. A further section ends the analysis with the result so far and `ErrLimit`.
 - `MaxAssembly` bounds the bytes of incomplete TPKT frames and TSDUs held over all connections; zero or negative means `DefaultMaxAssembly`. Beyond it the direction that has waited longest for the rest of its data gives up what it holds: its TSDU is counted in `Counters.TSDUErrors` and its framing starts again (`Counters.TPKTResync`).
@@ -46,7 +46,7 @@ The zero value takes every default.
 |---|---|---|
 | `DefaultPorts` | `[]uint16{102}` | The MMS ports used when `Options.Ports` is nil (ISO-on-TCP). |
 | `MaxTSDU` | 16 MiB | Bound of a reassembled transport service data unit; a larger one is dropped and counted in `Counters.TSDUErrors`. |
-| `DefaultMaxBytes` | 16 GiB (`int64`) | Default of `Options.MaxBytes`. |
+| `DefaultMaxBytes` | 143,165,576 (`int64`, about 136 MiB): 4 GiB / 30 | Default of `Options.MaxBytes`: a memory budget of 4 GiB for the result over the measured 30 bytes of result per byte of capture. |
 | `DefaultMaxInterfaces` | 65,536 | Default of `Options.MaxInterfaces`. |
 | `DefaultMaxSections` | 65,536 | Default of `Options.MaxSections`. |
 | `DefaultMaxAssembly` | 64 MiB | Default of `Options.MaxAssembly`. |

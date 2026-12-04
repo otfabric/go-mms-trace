@@ -1,5 +1,18 @@
 # go-mms-trace Releases
 
+## v0.5.1
+
+**Date:** 2026-12-04
+**Previous release:** v0.5.0
+
+No library code changes.
+
+### Changed
+
+- Built on go-mms v1.16.0 (was v1.14.0), the library and `mmstracectl` (go-mms RELEASE.md, v1.15.0 and v1.16.0). Those releases fix GHSA-ch8g-43r6-prr8 in go-mms's `iso.Listener` and change how its client and server wait for application code. go-mms-trace decodes captured traffic with `mms.DecodeTSDU` and the GOOSE and SV decoders and uses neither the listener nor a client or server, so its output is unchanged (the golden files and the expected results of the public captures pass unchanged). An application that builds on go-mms-trace now gets go-mms v1.16.0 or later. go-iec61850 stays at v1.25.2; `mmstracectl` stays on go-mms-trace v0.4.8.
+
+---
+
 ## v0.5.0
 
 **Date:** 2026-12-04

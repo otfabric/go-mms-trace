@@ -3,7 +3,7 @@ module github.com/otfabric/go-mms-trace/cmd/mmstracectl
 go 1.26.0
 
 require (
-	github.com/otfabric/go-mms v1.18.0
+	github.com/otfabric/go-mms v1.20.0
 	github.com/otfabric/go-mms-trace v0.4.8
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.0.9

@@ -1,5 +1,27 @@
 # go-mms-trace Releases
 
+## v0.5.3
+
+**Date:** 2026-12-05
+**Previous release:** v0.5.2
+
+No library code changes.
+
+### Changed
+
+- Bumps go-mms to v1.20.0 (was v1.18.0), which fixes GHSA-933x-v2w2-8wqf, the library and `mmstracectl` (ARCHITECTURE.md's dependency table names it). An application that builds on go-mms-trace now gets go-mms v1.20.0 or later. go-iec61850 stays at v1.31.0; `mmstracectl` stays on go-mms-trace v0.4.8.
+
+### Consumer assessment
+
+go-mms v1.19.0 and v1.20.0 change how a go-mms client and server end an association and where they run application code (go-mms RELEASE.md v1.19.0 and v1.20.0). go-mms-trace decodes captured traffic with `mms.DecodeTSDU` and the GOOSE and SV decoders and uses no client, server or listener, so its output is unchanged: the golden files and the expected results of the public captures pass unchanged. What its tests see, which record associations with a real go-mms client and server:
+
+- `Close` and `Abort` drain within `DialOptions.DrainTimeout` and `Close` waits for the Conclude-Response at most `DialOptions.ConcludeTimeout` (5 s each by default), and neither sends a PDU on an association that already ended. The recorders end each association on a live one after `FlushObservations`, whose meaning (a completion barrier) is kept, so the recorded units are the same.
+- Each client send is bounded by `DialOptions.SendTimeout` (5 s by default). The recorded PDUs are small and local; none comes near it.
+- `Server.Shutdown` returns within `ServerOptions.DrainTimeout` (5 s by default), also with `context.Background()` as the recorders call it.
+- The server's log records and security events reach their handler on a goroutine of the server. The tests read neither.
+
+---
+
 ## v0.5.2
 
 **Date:** 2026-12-04

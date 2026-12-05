@@ -5,7 +5,7 @@ go 1.26.0
 require (
 	github.com/otfabric/go-cotp v1.4.2
 	github.com/otfabric/go-iec61850 v1.31.0
-	github.com/otfabric/go-mms v1.18.0
+	github.com/otfabric/go-mms v1.20.0
 )
 
 require (

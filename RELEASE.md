@@ -1,5 +1,17 @@
 # go-mms-trace Releases
 
+## v0.5.4
+
+**Date:** 2026-12-09
+**Previous release:** v0.5.3
+
+### Changed
+
+- Built on go-mms v1.26.0 (was v1.20.0) and go-iec61850 v1.36.0 (was v1.31.0); go-cotp v1.4.4 follows. go-mms v1.21.0 to v1.26.0 change its client and server (bounds on callbacks, the Authorizer, per-source shares, transport `Close` and `Shutdown`), not `DecodeTSDU`, `DecodePDU` or the `Captured*` types; go-iec61850 v1.32.0 to v1.36.0 do not change `goose.Decode` or `sv.Decode`. What a capture decodes to is the same.
+- `mmstracectl` is built on go-mms-trace v0.5.3 (was v0.4.8), go-mms v1.26.0 and go-iec61850 v1.36.0.
+
+---
+
 ## v0.5.3
 
 **Date:** 2026-12-05

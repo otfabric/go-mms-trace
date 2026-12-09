@@ -3,16 +3,16 @@ module github.com/otfabric/go-mms-trace/cmd/mmstracectl
 go 1.26.0
 
 require (
-	github.com/otfabric/go-mms v1.20.0
-	github.com/otfabric/go-mms-trace v0.4.8
+	github.com/otfabric/go-mms v1.26.0
+	github.com/otfabric/go-mms-trace v0.5.3
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.0.9
 )
 
 require (
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
-	github.com/otfabric/go-cotp v1.4.2 // indirect
-	github.com/otfabric/go-iec61850 v1.31.0 // indirect
+	github.com/otfabric/go-cotp v1.4.4 // indirect
+	github.com/otfabric/go-iec61850 v1.36.0 // indirect
 	github.com/otfabric/go-tpkt v1.2.2 // indirect
 	golang.org/x/sys v0.44.0 // indirect
 )

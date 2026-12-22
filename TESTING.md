@@ -99,7 +99,7 @@ The library has one entry point, `trace.Analyze`: synchronous, in the caller's g
 | L14 Failure during startup | yes | `TestErrorChain`: a reader that fails at its first byte, inside the file header and inside the gzip stream returns no result and an error that wraps `ErrFormat` and the reader's error; nothing is acquired before the format is known |
 | L15 `Shutdown(ctx)` | n/a | |
 
-The callback isolation rows C1 to C12 (otfabric/engineering `standards/concurrency.md`, policy 1.8, CONC-R01 and CONC-R02) test application code that a library runs under its locks or on goroutines it shares. This library has no such site. The only code `Analyze` receives from the caller is the `io.Reader` of the capture and the `context.Context`, both used synchronously on the caller's goroutine. The library starts no goroutine and has no lock, logger, hook, queue, reservation or `Close`, and `Options` holds no function. Every row is n/a:
+The callback isolation rows C1 to C12 (otfabric/engineering `standards/concurrency.md`, policy 1.8, CONC-R01 and CONC-R02) test application code that a library runs under its locks or on goroutines it shares. This library has no such site. The only code `Analyze` receives from the caller is the `io.Reader` of the capture and the `context.Context`, both used synchronously on the caller's goroutine. The library starts no goroutine and has no lock, logger, hook, queue, reservation or `Close`, and `Options` holds no function. Policy 1.11's OBS-R03 (capacity for security events) does not apply for the same reason: there is no observation queue. Every row is n/a:
 
 | Row | Reason it does not apply |
 |---|---|

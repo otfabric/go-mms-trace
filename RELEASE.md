@@ -1,5 +1,20 @@
 # go-mms-trace Releases
 
+## v0.5.5
+
+**Date:** 2026-12-22
+**Previous release:** v0.5.4
+
+No library code changes.
+
+### Changed
+
+- Built on go-mms v1.28.1 (was v1.26.0) and go-iec61850 v1.38.0 (was v1.36.0), the library and `mmstracectl`. They fix GHSA-gv32-c6h7-69c6, GHSA-wm37-c7cq-89w6 and GHSA-xc3p-9vpr-xvc7 (go-mms) and GHSA-g46p-j3mx-gfc3 and GHSA-47cr-rr9r-h75r (go-iec61850), all in their servers, which go-mms-trace does not run: it only decodes. An application that also serves gets the fixed versions. The files of `mms.DecodeTSDU`, `goose.Decode` and `sv.Decode` are unchanged, so what a capture decodes to is the same.
+- `mmstracectl` is built on go-mms-trace v0.5.4 (was v0.5.3).
+- The repository moves to otfabric/engineering policy 1.11 (checker v1.11.2).
+
+---
+
 ## v0.5.4
 
 **Date:** 2026-12-09

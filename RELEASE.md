@@ -1,5 +1,19 @@
 # go-mms-trace Releases
 
+## v0.5.6
+
+**Date:** 2026-12-24
+**Previous release:** v0.5.5
+
+No library code changes.
+
+### Changed
+
+- Built on go-iec61850 v1.38.1 (was v1.38.0), the library and `mmstracectl`. It changes which setting group an error names when a server model is built from SCL, which go-mms-trace does not do.
+- `mmstracectl` is built on go-mms-trace v0.5.5 (was v0.5.4).
+
+---
+
 ## v0.5.5
 
 **Date:** 2026-12-22

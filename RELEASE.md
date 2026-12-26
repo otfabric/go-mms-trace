@@ -1,5 +1,20 @@
 # go-mms-trace Releases
 
+## v0.5.7
+
+**Date:** 2026-12-26
+**Previous release:** v0.5.6
+
+No library code changes.
+
+### Changed
+
+- Built on go-mms v1.28.2 (was v1.28.1) and go-iec61850 v1.39.1 (was v1.38.1), the library and `mmstracectl`. They change when `Close` of a client returns, and the APDU length of R-GOOSE and R-SV; go-mms-trace uses neither.
+- `mmstracectl` is built on go-mms-trace v0.5.6 (was v0.5.5).
+
+
+---
+
 ## v0.5.6
 
 **Date:** 2026-12-24
